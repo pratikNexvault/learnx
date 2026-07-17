@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231565ef'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Ctext x='50' y='68' font-family='system-ui,sans-serif' font-size='40' font-weight='900' fill='%23fff' text-anchor='middle'%3EIX%3C/text%3E%3C/svg%3E" type="image/svg+xml">
+<title>Physics Wallah · learnX</title>
+<link rel="stylesheet" href="css/design.css">
+<style>
+/* ── PW Page Styles ── */
+.page-header {
+  padding: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+.page-header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.page-header p { font-size: 0.85rem; color: var(--muted-fg); margin-top: 0.5rem; }
+
+/* ── Batch Cards ── */
+.batch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.batch-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.5);
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+.batch-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+}
+.dark .batch-card:hover { box-shadow: 0 20px 40px rgba(59,140,255,0.1); }
+.batch-thumb {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  background: var(--muted);
+}
+.batch-body { padding: 1rem 1.25rem; }
+.batch-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.375rem; }
+.batch-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.batch-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: var(--secondary);
+  color: var(--primary);
+}
+
+/* ── Subject Cards ── */
+.subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+.subject-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.2);
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-decoration: none;
+  color: inherit;
+}
+.subject-card:hover {
+  border-color: var(--primary);
+  transform: translateX(4px);
+}
+.subject-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.subject-info { flex: 1; min-width: 0; }
+.subject-name { font-size: 0.85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.subject-meta { font-size: 0.7rem; color: var(--muted-fg); margin-top: 0.25rem; }
+
+/* ── Topic/Video List ── */
+.topic-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.topic-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  padding: 0.875rem 1.125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.topic-card:hover {
+  border-color: var(--primary);
+  transform: translateX(3px);
+}
+.topic-thumb {
+  width: 64px; height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.topic-info { flex: 1; min-width: 0; }
+.topic-title { font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topic-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+.topic-badge {
+  font-size: 0.6rem; font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.topic-badge.video { background: rgba(0,152,108,0.1); color: var(--success); }
+.topic-badge.pdf { background: rgba(219,164,0,0.1); color: var(--warning); }
+.topic-badge.live { background: rgba(228,0,20,0.1); color: var(--destructive); }
+.topic-dur { font-size: 0.7rem; color: var(--muted-fg); }
+.topic-play {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.topic-card:hover .topic-play {
+  background: var(--primary);
+  color: white;
+  transform: scale(1.1);
+}
+
+/* ── Breadcrumb ── */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.75rem;
+  color: var(--muted-fg);
+}
+.breadcrumb a { color: var(--primary); font-weight: 600; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { opacity: 0.4; }
+
+/* ── Tab Bar ── */
+.tab-bar {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+.tab-btn {
+  padding: 0.75rem 1.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted-fg);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+.tab-btn:hover { color: var(--fg); }
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── Back Button ── */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  background: var(--secondary);
+  color: var(--muted-fg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s;
+  border: 1px solid var(--border);
+}
+.back-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+@media (max-width: 768px) {
+  .batch-grid { grid-template-columns: 1fr; }
+  .subject-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Theme Toggle ── -->
+<button id="themeToggle" onclick="toggleTheme()" style="position:fixed;top:1rem;right:1rem;z-index:200;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all 0.2s;" onmouseenter="this.style.borderColor='var(--primary)'" onmouseleave="this.style.borderColor='var(--border)'">
+  <span id="themeIcon">🌙</span>
+</button>
+
+<!-- ── Nav ── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <a href="/" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Home
+      </a>
+      <a href="/" class="nav-brand">learn<span class="lx">X</span></a>
+    </div>
+    <div class="nav-links">
+      <a href="/pw" class="nav-link" style="color:var(--primary);">Physics Wallah</a>
+      <a href="/mission-jeet" class="nav-link">Mission Jeet</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Main Content ── -->
+<main style="min-height:calc(100vh - 64px);padding-bottom:3rem;">
+  <div class="container">
+
+    <!-- Batches View -->
+    <div id="view-batches">
+      <div class="page-header">
+        <h1>🎓 Physics Wallah</h1>
+        <p>All PW batches — JEE, NEET, Foundation, School</p>
+      </div>
+      <div id="batchList" class="batch-grid">
+        <div class="shimmer" style="height:200px;"></div>
+        <div class="shimmer" style="height:200px;"></div>
+        <div class="shimmer" style="height:200px;"></div>
+      </div>
+    </div>
+
+    <!-- Batch Detail View -->
+    <div id="view-detail" style="display:none;">
+      <div style="padding:1.5rem 0;">
+        <div id="batchHeader"></div>
+        <div id="batchTabs"></div>
+        <div id="batchContent"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+// ═══ PW Page Logic ═══
+const API_BASE = '/api';
+let allBatches = [];
+let currentBatch = null;
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', () => {
+  loadBatches();
+});
+
+// ── Load Batches ──
+async function loadBatches() {
+  const container = document.getElementById('batchList');
+  try {
+    const res = await fetch(`${API_BASE}/batches?source=pw`);
+    allBatches = await res.json();
+    renderBatches(allBatches);
+  } catch (err) {
+    console.error('Failed to load batches:', err);
+    container.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:3rem;">
+        <div style="font-size:2rem;margin-bottom:1rem;">😵</div>
+        <div style="font-weight:700;margin-bottom:0.5rem;">Failed to load batches</div>
+        <div style="font-size:0.8rem;color:var(--muted-fg);margin-bottom:1rem;">${err.message}</div>
+        <button onclick="loadBatches()" class="btn btn-ghost" style="font-size:0.8rem;">Try Again</button>
+      </div>
+    `;
+  }
+}
+
+// ── Render Batch List ──
+function renderBatches(batches) {
+  const container = document.getElementById('batchList');
+  if (!batches.length) {
+    container.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:3rem;">
+        <div style="font-size:2rem;margin-bottom:1rem;">📭</div>
+        <div style="font-weight:700;">No batches found</div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = batches.map((b, i) => {
+    const img = b.image || b.thumbnail || '';
+    const name = b.name || b.title || 'Untitled Batch';
+    const desc = b.description || b.type || '';
+    const id = b.batch_id || b.id || b._id;
+    return `
+      <div class="batch-card spotlight" onmousemove="spot(event,this)" onclick="openBatch('${esc(id)}','${esc(name)}','${esc(img)}')">
+        ${img ? `<img class="batch-thumb" src="${esc(img)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<div class="batch-thumb" style="display:flex;align-items:center;justify-content:center;font-size:2rem;">📚</div>`}
+        <div class="batch-body">
+          <div class="batch-title">${esc(name)}</div>
+          <div class="batch-meta">
+            ${desc ? `<span class="batch-tag">${esc(desc)}</span>` : ''}
+            <span class="batch-tag" style="background:rgba(0,152,108,0.1);color:var(--success);">Active</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Open Batch ──
+function openBatch(batchId, batchName, batchImg) {
+  currentBatch = { id: batchId, name: batchName, img: batchImg };
+  document.getElementById('view-batches').style.display = 'none';
+  document.getElementById('view-detail').style.display = 'block';
+  window.scrollTo(0, 0);
+
+  document.getElementById('batchHeader').innerHTML = `
+    <div class="breadcrumb">
+      <a href="#" onclick="goBack();return false;">PW Batches</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>${esc(batchName)}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+      ${batchImg ? `<img src="${esc(batchImg)}" style="width:64px;height:64px;border-radius:14px;object-fit:cover;background:var(--muted);" onerror="this.style.display='none'">` : ''}
+      <div>
+        <h1 style="font-size:1.4rem;font-weight:800;">${esc(batchName)}</h1>
+        <span class="badge badge-success" style="margin-top:0.375rem;"><span class="pulse-dot"></span> Active</span>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('batchTabs').innerHTML = `
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('subjects',this)">Subjects</button>
+      <button class="tab-btn" onclick="switchTab('tests',this)">Tests</button>
+    </div>
+  `;
+
+  document.getElementById('batchContent').innerHTML = `
+    <div id="tab-subjects" class="tab-content active">
+      <div class="subject-grid" id="subjectList">
+        <div class="shimmer" style="height:60px;"></div>
+        <div class="shimmer" style="height:60px;"></div>
+        <div class="shimmer" style="height:60px;"></div>
+      </div>
+    </div>
+    <div id="tab-tests" class="tab-content">
+      <div style="text-align:center;padding:2rem;color:var(--muted-fg);font-size:0.85rem;">Tests coming soon</div>
+    </div>
+  `;
+
+  loadBatchContent(batchId);
+}
+
+// ── Load Batch Content ──
+async function loadBatchContent(batchId) {
+  try {
+    const res = await fetch(`${API_BASE}/proxy?type=pw&path=batches.json`);
+    const batches = await res.json();
+    const batch = batches.find(b => (b.batch_id || b.id) === batchId);
+
+    if (!batch || !batch.subjects) {
+      document.getElementById('subjectList').innerHTML = `
+        <div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--muted-fg);">
+          <div style="font-size:1.5rem;margin-bottom:0.5rem;">📭</div>
+          <div>No subjects found for this batch</div>
+        </div>
+      `;
+      return;
+    }
+
+    renderSubjects(batch.subjects);
+  } catch (err) {
+    document.getElementById('subjectList').innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:2rem;">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem;">😵</div>
+        <div style="font-weight:600;">Failed to load subjects</div>
+        <button onclick="loadBatchContent('${batchId}')" class="btn btn-ghost" style="font-size:0.75rem;margin-top:0.5rem;">Retry</button>
+      </div>
+    `;
+  }
+}
+
+// ── Render Subjects ──
+function renderSubjects(subjects) {
+  const container = document.getElementById('subjectList');
+  container.innerHTML = subjects.map(s => {
+    const img = s.image || s.thumbnail || '';
+    const name = s.title || s.name || 'Untitled';
+    const chapters = s.chapters || 0;
+    const lectures = s.lectures || s.video_count || 0;
+    return `
+      <div class="subject-card" onclick="openSubject('${esc(s.subject_id || s.id)}','${esc(name)}')">
+        ${img ? `<img class="subject-icon" src="${esc(img)}" alt="" onerror="this.style.background='var(--primary)';this.style.color='white';this.alt='${name.charAt(0)}'">` : `<div class="subject-icon" style="background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;">${name.charAt(0)}</div>`}
+        <div class="subject-info">
+          <div class="subject-name">${esc(name)}</div>
+          <div class="subject-meta">${chapters} chapters · ${lectures} lectures</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Open Subject ──
+async function openSubject(subjectId, subjectName) {
+  document.getElementById('batchTabs').innerHTML = `
+    <div class="breadcrumb">
+      <a href="#" onclick="goBack();return false;">PW Batches</a>
+      <span class="breadcrumb-sep">/</span>
+      <a href="#" onclick="openBatch('${esc(currentBatch.id)}','${esc(currentBatch.name)}','${esc(currentBatch.img)}');return false;">${esc(currentBatch.name)}</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>${esc(subjectName)}</span>
+    </div>
+  `;
+  document.getElementById('batchContent').innerHTML = `
+    <div class="topic-list" id="topicList">
+      <div class="shimmer" style="height:56px;"></div>
+      <div class="shimmer" style="height:56px;"></div>
+      <div class="shimmer" style="height:56px;"></div>
+    </div>
+  `;
+
+  try {
+    const res = await fetch(`${API_BASE}/proxy?type=pw&path=batches.json`);
+    const batches = await res.json();
+    const batch = batches.find(b => (b.batch_id || b.id) === currentBatch.id);
+    const subject = batch?.subjects?.find(s => (s.subject_id || s.id) === subjectId);
+
+    if (!subject || !subject.topics) {
+      document.getElementById('topicList').innerHTML = `<div style="text-align:center;padding:2rem;color:var(--muted-fg);">No topics found</div>`;
+      return;
+    }
+
+    renderTopics(subject.topics, currentBatch.id, subjectId);
+  } catch (err) {
+    document.getElementById('topicList').innerHTML = `<div style="text-align:center;padding:2rem;"><div style="font-weight:600;">Failed to load topics</div></div>`;
+  }
+}
+
+// ── Render Topics ──
+function renderTopics(topics, batchId, subjectId) {
+  const container = document.getElementById('topicList');
+  container.innerHTML = topics.map(t => {
+    const name = t.title || t.name || 'Untitled';
+    const videos = t.videos || t.lectures || [];
+    const videoCount = Array.isArray(videos) ? videos.length : 0;
+
+    if (videoCount === 0) {
+      return `
+        <div class="topic-card" onclick="openTopic('${esc(t.topic_id || t.id)}','${esc(name)}','${esc(batchId)}','${esc(subjectId)}')">
+          <div class="topic-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1rem;">📂</div>
+          <div class="topic-info">
+            <div class="topic-title">${esc(name)}</div>
+            <div class="topic-meta"><span class="topic-badge video">Topic</span></div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="topic-card" onclick="openTopic('${esc(t.topic_id || t.id)}','${esc(name)}','${esc(batchId)}','${esc(subjectId)}')">
+        <div class="topic-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1rem;">📂</div>
+        <div class="topic-info">
+          <div class="topic-title">${esc(name)}</div>
+          <div class="topic-meta"><span class="topic-badge video">${videoCount} videos</span></div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-fg)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Open Topic ──
+async function openTopic(topicId, topicName, batchId, subjectId) {
+  document.getElementById('batchTabs').innerHTML = `
+    <div class="breadcrumb">
+      <a href="#" onclick="goBack();return false;">Back</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>${esc(topicName)}</span>
+    </div>
+  `;
+  document.getElementById('batchContent').innerHTML = `
+    <div class="topic-list" id="videoList">
+      <div class="shimmer" style="height:56px;"></div>
+      <div class="shimmer" style="height:56px;"></div>
+    </div>
+  `;
+
+  try {
+    const res = await fetch(`${API_BASE}/proxy?type=pw&path=batches.json`);
+    const batches = await res.json();
+    const batch = batches.find(b => (b.batch_id || b.id) === batchId);
+    const subject = batch?.subjects?.find(s => (s.subject_id || s.id) === subjectId);
+    const topic = subject?.topics?.find(t => (t.topic_id || t.id) === topicId);
+
+    if (!topic || !topic.videos) {
+      document.getElementById('videoList').innerHTML = `<div style="text-align:center;padding:2rem;color:var(--muted-fg);">No videos found</div>`;
+      return;
+    }
+
+    renderVideos(topic.videos, batchId, subjectId, topicId);
+  } catch (err) {
+    document.getElementById('videoList').innerHTML = `<div style="text-align:center;padding:2rem;"><div style="font-weight:600;">Failed to load videos</div></div>`;
+  }
+}
+
+// ── Render Videos ──
+function renderVideos(videos, batchId, subjectId, topicId) {
+  const container = document.getElementById('videoList');
+  if (!Array.isArray(videos) || !videos.length) {
+    container.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--muted-fg);">No videos available</div>`;
+    return;
+  }
+
+  container.innerHTML = videos.map(v => {
+    const name = v.title || v.name || 'Untitled Video';
+    const url = v.url || v.video_url || '';
+    const type = v.type || v.video_type || 'video';
+    const dur = v.duration || 0;
+    const thumb = v.thumbnail || v.image || '';
+
+    const isPdf = type === 'pdf' || (url && url.endsWith('.pdf'));
+    const isLive = type === 'live' || type === 'stream';
+
+    let badgeClass = 'video';
+    let badgeText = 'Video';
+    if (isPdf) { badgeClass = 'pdf'; badgeText = 'PDF'; }
+    if (isLive) { badgeClass = 'live'; badgeText = 'Live'; }
+
+    return `
+      <div class="topic-card" onclick="playVideo('${esc(batchId)}','${esc(subjectId)}','${esc(topicId)}','${esc(v.video_id || v.id || '')}','${esc(url)}','${esc(name)}','${type}')">
+        ${thumb ? `<img class="topic-thumb" src="${esc(thumb)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<div class="topic-thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.9rem;">${isPdf ? '📄' : '🎬'}</div>`}
+        <div class="topic-info">
+          <div class="topic-title">${esc(name)}</div>
+          <div class="topic-meta">
+            <span class="topic-badge ${badgeClass}">${badgeText}</span>
+            ${dur ? `<span class="topic-dur">${fmtDur(dur)}</span>` : ''}
+          </div>
+        </div>
+        <div class="topic-play">${isPdf ? '↓' : '▶'}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── Play Video ──
+async function playVideo(batchId, subjectId, topicId, videoId, videoUrl, name, type) {
+  if (type === 'pdf' || (videoUrl && videoUrl.endsWith('.pdf'))) {
+    window.open(videoUrl, '_blank');
+    return;
+  }
+
+  // If no URL, try to fetch stream URL
+  if (!videoUrl && videoId) {
+    try {
+      const res = await fetch(`${API_BASE}/stream?batch_id=${batchId}&subject_id=${subjectId}&topic_id=${topicId}&video_id=${videoId}`);
+      const data = await res.json();
+      if (data.url) videoUrl = data.url;
+    } catch (err) {
+      console.error('Failed to get stream URL:', err);
+    }
+  }
+
+  if (videoUrl) {
+    window.location.href = `/player?url=${encodeURIComponent(videoUrl)}&name=${encodeURIComponent(name)}`;
+  } else {
+    alert('Video URL not available');
+  }
+}
+
+// ── Tab Switch ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+// ── Go Back ──
+function goBack() {
+  if (currentBatch) {
+    currentBatch = null;
+    document.getElementById('view-batches').style.display = 'block';
+    document.getElementById('view-detail').style.display = 'none';
+    window.scrollTo(0, 0);
+    loadBatches();
+  } else {
+    window.location.href = '/';
+  }
+}
+</script>
+</body>
+</html>
